@@ -1,0 +1,237 @@
+<view class="page">
+  <view class="overview-shell">
+    <view class="profile-row">
+      <view class="avatar" bindtap="navigateToProfile">
+        <image class="avatar-image" src="{{overviewImages.avatar}}" mode="aspectFill"></image>
+        <view class="hair hair-left"></view>
+        <view class="hair hair-right"></view>
+        <view class="face">
+          <view class="eye eye-left"></view>
+          <view class="eye eye-right"></view>
+          <view class="cheek cheek-left"></view>
+          <view class="cheek cheek-right"></view>
+        </view>
+        <view class="neck"></view>
+        <view class="shirt"></view>
+      </view>
+      <view class="profile-copy">
+        <text class="profile-name">{{userName}}</text>
+        <text class="profile-subtitle">欢迎回来</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="status-card">
+      <text>正在同步今日健康数据...</text>
+    </view>
+
+    <view wx:elif="{{!isLoggedIn}}" class="status-card login-card" bindtap="navigateToLogin">
+      <text>请先登录</text>
+      <text class="status-action">使用微信登录</text>
+    </view>
+
+    <view wx:elif="{{errorMsg}}" class="status-card status-error" bindtap="fetchHomeSummary">
+      <text>{{errorMsg}}</text>
+      <text class="status-action">点击重试</text>
+    </view>
+
+    <block wx:else>
+      <view class="goal-card">
+        <view class="goal-toggle">
+          <view class="toggle-dot"></view>
+        </view>
+        <text class="goal-title">Daily Goal</text>
+        <view class="week-row">
+          <view
+            wx:for="{{weekGoals}}"
+            wx:key="label"
+            class="day-pill {{item.today ? 'day-today' : ''}} {{item.done ? 'day-done' : 'day-pending'}}"
+            data-index="{{index}}"
+            hover-class="day-pill-hover"
+            bindtap="handleGoalTap"
+          >
+            <view class="day-status">
+              <text wx:if="{{item.today}}" class="today-ring"></text>
+              <text wx:elif="{{item.done}}" class="check-mark">✓</text>
+              <text wx:else class="check-mark">✓</text>
+            </view>
+            <text class="day-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="feature-grid">
+        <view class="feature-card feature-todo" hover-class="feature-card-hover" data-url="/pages/checkin/index" bindtap="navigateToPage">
+          <image class="feature-image" src="{{overviewImages.todo}}" mode="aspectFill"></image>
+        </view>
+
+        <view class="feature-card feature-agent" hover-class="feature-card-hover" data-url="/pages/chat/index" bindtap="navigateToPage">
+          <image class="feature-image" src="{{overviewImages.agent}}" mode="aspectFill"></image>
+        </view>
+
+        <view class="feature-card feature-burn" hover-class="feature-card-hover" data-url="/pages/exercise/index" bindtap="navigateToPage">
+          <image class="feature-image feature-image-contain" src="{{overviewImages.hurdler}}" mode="aspectFit"></image>
+        </view>
+
+        <view class="feature-card feature-food" hover-class="feature-card-hover" data-url="/pages/diet/index" bindtap="navigateToPage">
+          <image class="feature-image feature-image-contain" src="{{overviewImages.chicken}}" mode="aspectFit"></image>
+        </view>
+      </view>
+
+      <view class="dashboard-card">
+        <text class="dashboard-title">概览看板</text>
+        <view class="dashboard-list">
+          <view wx:for="{{dashboardMetrics}}" wx:key="label" class="dashboard-row">
+            <image class="metric-icon-image" src="{{item.iconSrc}}" mode="aspectFit"></image>
+            <text class="metric-name">{{item.label}}</text>
+            <view class="metric-track">
+              <view class="metric-fill {{item.fillClass}}" style="width: {{item.fillValue || item.value}}%;"></view>
+            </view>
+            <view class="metric-value-wrap">
+              <text class="metric-value {{item.overLimit ? 'metric-over-limit' : ''}}">{{item.value}}%</text>
+              <text wx:if="{{item.detail}}" class="metric-detail {{item.overLimit ? 'metric-over-limit' : ''}}">{{item.detail}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{authSheetVisible || profileSetupVisible}}" class="sheet-mask"></view>
+
+  <view wx:if="{{authSheetVisible}}" class="bottom-sheet">
+    <text class="sheet-title">微信登录</text>
+    <text class="sheet-desc">正在使用微信 openid 登录，用于同步你的健康数据。</text>
+    <text wx:if="{{authErrorText}}" class="sheet-error">{{authErrorText}}</text>
+    <button
+      class="sheet-primary-button"
+      loading="{{authBusy}}"
+      disabled="{{authBusy}}"
+      hover-class="sheet-button-hover"
+      bindtap="ensureWechatLogin"
+    >
+      {{authBusy ? '登录中' : '重新登录'}}
+    </button>
+  </view>
+
+  <view wx:if="{{profileSetupVisible}}" class="bottom-sheet setup-sheet">
+    <text class="sheet-title">完善登录资料</text>
+    <text class="sheet-desc">这是新账号，请设置用户名和头像。</text>
+
+    <button
+      class="setup-avatar-button"
+      open-type="chooseAvatar"
+      bindchooseavatar="handleChooseSetupAvatar"
+      hover-class="sheet-button-hover"
+    >
+      <image class="setup-avatar-image" src="{{setupAvatarUrl}}" mode="aspectFill"></image>
+      <text class="setup-avatar-text">使用微信头像</text>
+    </button>
+
+    <view class="setup-name-row">
+      <input
+        class="setup-name-input"
+        type="nickname"
+        value="{{setupNickname}}"
+        focus="{{setupNicknameFocus}}"
+        placeholder="输入或选择微信名"
+        placeholder-class="setup-placeholder"
+        bindinput="handleSetupNicknameInput"
+      />
+      <button class="setup-name-button" bindtap="handleUseDefaultNickname">使用微信名</button>
+    </view>
+
+    <view class="setup-form-row">
+      <text class="setup-label">性别</text>
+      <picker
+        class="setup-picker"
+        mode="selector"
+        range="{{setupGenderLabels}}"
+        value="{{setupGenderIndex}}"
+        bindchange="handleSetupGenderChange"
+      >
+        <view class="setup-picker-value">{{setupSelectedGenderLabel}}</view>
+      </picker>
+    </view>
+
+    <view class="setup-form-row">
+      <text class="setup-label">生日</text>
+      <picker class="setup-picker" mode="date" value="{{setupBirthDate}}" bindchange="handleSetupBirthDateChange">
+        <view class="setup-picker-value">{{setupBirthDate || '请选择'}}</view>
+      </picker>
+    </view>
+
+    <view class="setup-grid">
+      <input
+        class="setup-compact-input"
+        value="{{setupHeightCm}}"
+        type="digit"
+        data-field="setupHeightCm"
+        placeholder="身高 cm"
+        placeholder-class="setup-placeholder"
+        bindinput="handleSetupFieldInput"
+      />
+      <input
+        class="setup-compact-input"
+        value="{{setupWeightKg}}"
+        type="digit"
+        data-field="setupWeightKg"
+        placeholder="体重 kg"
+        placeholder-class="setup-placeholder"
+        bindinput="handleSetupFieldInput"
+      />
+    </view>
+
+    <input
+      class="setup-name-input setup-full-input"
+      value="{{setupTargetWeightKg}}"
+      type="digit"
+      data-field="setupTargetWeightKg"
+      placeholder="目标体重 kg"
+      placeholder-class="setup-placeholder"
+      bindinput="handleSetupFieldInput"
+    />
+
+    <textarea
+      class="setup-textarea"
+      value="{{setupMedicalConditionsText}}"
+      data-field="setupMedicalConditionsText"
+      maxlength="500"
+      auto-height
+      placeholder="基础疾病或健康限制"
+      placeholder-class="setup-placeholder"
+      bindinput="handleSetupFieldInput"
+    ></textarea>
+
+    <textarea
+      class="setup-textarea"
+      value="{{setupLifestyle}}"
+      data-field="setupLifestyle"
+      maxlength="128"
+      auto-height
+      placeholder="生活方式"
+      placeholder-class="setup-placeholder"
+      bindinput="handleSetupFieldInput"
+    ></textarea>
+
+    <textarea
+      class="setup-textarea"
+      value="{{setupPreferences}}"
+      data-field="setupPreferences"
+      maxlength="300"
+      auto-height
+      placeholder="运动、饮食偏好"
+      placeholder-class="setup-placeholder"
+      bindinput="handleSetupFieldInput"
+    ></textarea>
+
+    <button
+      class="sheet-primary-button"
+      loading="{{profileSetupBusy}}"
+      disabled="{{profileSetupBusy}}"
+      hover-class="sheet-button-hover"
+      bindtap="handleSaveProfileSetup"
+    >
+      保存并进入
+    </button>
+  </view>
+</view>

@@ -1,0 +1,81 @@
+<view class="chat-page">
+  <view class="back-button" hover-class="back-button-hover" bindtap="handleBack">
+    <view class="back-mark"></view>
+  </view>
+
+  <!-- <view class="chat-head">
+    <view class="agent-avatar">
+      <text>A</text>
+    </view>
+    <view class="agent-info">
+      <text class="agent-name">健康 Agent</text>
+      <text class="agent-status">在线</text>
+    </view>
+  </view> -->
+
+  <scroll-view
+    class="message-scroll"
+    scroll-y
+    scroll-with-animation
+    scroll-into-view="{{scrollAnchor}}"
+  >
+    <view class="date-line">
+      <text>今天</text>
+    </view>
+
+    <view
+      wx:for="{{messages}}"
+      wx:key="id"
+      id="{{item.id}}"
+      class="message-row {{item.rowClass}}"
+    >
+      <view class="message-avatar {{item.avatarClass}}">
+        <text>{{item.avatar}}</text>
+      </view>
+      <view class="bubble-wrap">
+        <view class="message-bubble {{item.bubbleClass}}">
+          <text class="message-text" selectable="{{true}}" user-select="{{true}}">{{item.content}}</text>
+          <button
+            class="copy-button"
+            hover-class="copy-button-hover"
+            data-content="{{item.content}}"
+            bindtap="handleCopy"
+            aria-label="复制消息"
+          >
+            <view class="copy-icon">
+              <view class="copy-icon-back"></view>
+              <view class="copy-icon-front"></view>
+            </view>
+          </button>
+        </view>
+        <view class="message-actions">
+          <text class="message-time">{{item.time}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="scroll-spacer"></view>
+  </scroll-view>
+
+  <view class="composer">
+    <input
+      class="message-input"
+      value="{{draftText}}"
+      placeholder="输入消息"
+      placeholder-class="message-placeholder"
+      confirm-type="send"
+      cursor-spacing="190"
+      disabled="{{sending}}"
+      bindinput="handleInput"
+      bindconfirm="handleSend"
+    />
+    <button
+      class="send-button {{canSend ? 'send-button-ready' : ''}}"
+      hover-class="send-button-hover"
+      disabled="{{!canSend || sending}}"
+      bindtap="handleSend"
+    >
+      发送
+    </button>
+  </view>
+</view>

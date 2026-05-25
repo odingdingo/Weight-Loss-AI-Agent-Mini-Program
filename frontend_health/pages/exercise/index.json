@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "运动计划",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

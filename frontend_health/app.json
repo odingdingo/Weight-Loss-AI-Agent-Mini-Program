@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/checkin/index",
+    "pages/exercise/index",
+    "pages/diet/index",
+    "pages/profile/index",
+    "pages/chat/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "健康 Agent",
+    "navigationBarBackgroundColor": "#F5F5F5",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F5F5F5"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

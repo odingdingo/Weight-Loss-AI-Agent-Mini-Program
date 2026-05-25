@@ -1,0 +1,20 @@
+<!-- 自定义底部 TabBar：统一承载首页与核心健康功能入口 -->
+<view class="app-tabbar">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="key"
+    class="tab-item {{active === item.key ? 'tab-item-active' : ''}}"
+    hover-class="tab-item-hover"
+    data-key="{{item.key}}"
+    data-path="{{item.path}}"
+    bindtap="handleTap"
+  >
+    <!-- 健康相关图标：使用 WXSS 绘制，避免依赖外部图片资源 -->
+    <view class="tab-icon {{item.iconClass}}">
+      <view class="icon-core"></view>
+      <view class="icon-a"></view>
+      <view class="icon-b"></view>
+    </view>
+    <text class="tab-label">{{item.label}}</text>
+  </view>
+</view>

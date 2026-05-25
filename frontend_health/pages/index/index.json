@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "今日总览",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

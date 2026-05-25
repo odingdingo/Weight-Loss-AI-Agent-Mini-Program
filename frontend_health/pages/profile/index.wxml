@@ -1,0 +1,178 @@
+<view class="profile-page">
+  <view class="page-head page-head-with-back">
+    <view class="back-button" hover-class="back-button-hover" bindtap="handleBack">
+      <view class="back-mark"></view>
+    </view>
+    <view class="page-copy">
+      <text class="eyebrow">用户中心</text>
+      <text class="page-title">我的资料</text>
+    </view>
+  </view>
+
+  <view class="identity-panel">
+    <button
+      class="avatar-button"
+      hover-class="avatar-button-hover"
+    >
+      <image class="avatar-image" src="{{avatarSrc}}" mode="aspectFill"></image>
+    </button>
+    <view class="identity-copy">
+      <text class="profile-name">{{displayName}}</text>
+      <text class="profile-meta">{{profile.height_cm}}cm · {{profile.weight_kg}}kg</text>
+    </view>
+    <text class="sync-pill {{loading ? 'sync-pill-busy' : ''}}">{{statusText}}</text>
+  </view>
+
+  <view class="login-panel">
+    <view class="login-main">
+      <view class="login-row">
+        <view class="login-copy">
+          <text class="login-title">微信登录</text>
+          <text class="login-subtitle">{{authStatusText}}</text>
+        </view>
+        <button
+          class="phone-login-button"
+          bindtap="handleWechatLogin"
+          loading="{{loginBusy}}"
+          disabled="{{loginBusy}}"
+          hover-class="phone-login-button-hover"
+        >
+          {{loginBusy ? '登录中' : '微信登录'}}
+        </button>
+      </view>
+
+      <text wx:if="{{loginErrorText}}" class="login-error">{{loginErrorText}}</text>
+    </view>
+  </view>
+
+  <view class="settings-panel">
+    <view class="panel-head">
+      <text class="section-title">基础信息</text>
+    </view>
+
+    <view class="form-row">
+      <text class="field-label">昵称</text>
+      <input
+        class="field-input field-input-right"
+        value="{{profile.name}}"
+        disabled="{{true}}"
+        data-field="name"
+        placeholder="昵称"
+        placeholder-class="field-placeholder"
+        bindinput="handleFieldInput"
+      />
+    </view>
+
+    <view class="form-row">
+      <text class="field-label">性别</text>
+      <picker
+        class="field-picker"
+        mode="selector"
+        range="{{genderLabels}}"
+        value="{{genderIndex}}"
+        bindchange="handleGenderChange"
+      >
+        <view class="picker-value picker-value-right">{{selectedGenderLabel}}</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="field-label">生日</text>
+      <picker class="field-picker" mode="date" value="{{profile.birth_date}}" bindchange="handleBirthDateChange">
+        <view class="picker-value picker-value-right">{{profile.birth_date}}</view>
+      </picker>
+    </view>
+
+    <view class="form-row form-row-split">
+      <view class="split-field">
+        <text class="field-label">身高</text>
+        <input
+          class="field-input split-input"
+          value="{{profile.height_cm}}"
+          type="digit"
+          data-field="height_cm"
+          placeholder="cm"
+          placeholder-class="field-placeholder"
+          bindinput="handleFieldInput"
+        />
+      </view>
+      <view class="split-field">
+        <text class="field-label">体重</text>
+        <input
+          class="field-input split-input"
+          value="{{profile.weight_kg}}"
+          type="digit"
+          data-field="weight_kg"
+          placeholder="kg"
+          placeholder-class="field-placeholder"
+          bindinput="handleFieldInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-row">
+      <text class="field-label">目标体重</text>
+      <input
+        class="field-input"
+        value="{{profile.target_weight_kg}}"
+        type="digit"
+        data-field="target_weight_kg"
+        placeholder="kg"
+        placeholder-class="field-placeholder"
+        bindinput="handleFieldInput"
+      />
+    </view>
+
+    <view class="form-block">
+      <text class="field-label">基础疾病</text>
+      <textarea
+        class="field-textarea condition-textarea"
+        value="{{profile.medical_conditions_text}}"
+        data-field="medical_conditions_text"
+        maxlength="500"
+        auto-height
+        placeholder="描述基础疾病，保存时会自动整理入库"
+        placeholder-class="field-placeholder"
+        bindinput="handleFieldInput"
+      ></textarea>
+    </view>
+
+    <view class="form-block">
+      <text class="field-label">生活方式</text>
+      <textarea
+        class="field-textarea"
+        value="{{profile.lifestyle}}"
+        data-field="lifestyle"
+        maxlength="128"
+        auto-height
+        placeholder="生活方式"
+        placeholder-class="field-placeholder"
+        bindinput="handleFieldInput"
+      ></textarea>
+    </view>
+    <view class="form-block">
+      <text class="field-label">偏好</text>
+      <textarea
+        class="field-textarea"
+        value="{{profile.preferences}}"
+        data-field="preferences"
+        maxlength="300"
+        auto-height
+        placeholder="偏好"
+        placeholder-class="field-placeholder"
+        bindinput="handleFieldInput"
+      ></textarea>
+    </view>
+
+    <button
+      class="save-button {{saving ? 'save-button-busy' : ''}}"
+      loading="{{saving}}"
+      disabled="{{saving}}"
+      hover-class="save-button-hover"
+      bindtap="handleSave"
+    >
+      保存资料
+    </button>
+  </view>
+
+</view>

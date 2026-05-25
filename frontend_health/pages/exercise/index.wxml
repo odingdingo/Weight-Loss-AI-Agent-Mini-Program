@@ -1,0 +1,157 @@
+<view class="exercise-page">
+  <view class="page-head page-head-with-back">
+    <view class="back-button" hover-class="back-button-hover" bindtap="handleBack">
+      <view class="back-mark"></view>
+    </view>
+    <view class="page-copy">
+      <text class="eyebrow">今日运动</text>
+      <text class="page-title">{{todayText}}</text>
+    </view>
+    <view class="summary-badge">
+      <text class="summary-number">{{completionRate}}%</text>
+      <text class="summary-label">完成</text>
+    </view>
+  </view>
+
+  <view class="plan-card">
+    <view class="card-head">
+      <view>
+        <text class="section-title">运动计划</text>
+        <text class="section-subtitle">{{completedCount}}/{{planItems.length}} 项已完成</text>
+      </view>
+      <button class="add-plan-button" hover-class="add-plan-button-hover" bindtap="handleOpenPlanForm">
+        <text class="add-plan-plus">+</text>
+        <text>添加</text>
+      </button>
+    </view>
+
+    <view class="progress-track">
+      <view class="progress-fill" style="width: {{completionRate}}%;"></view>
+    </view>
+
+    <view wx:if="{{loading}}" class="state-row">
+      <text class="state-text">正在加载运动计划...</text>
+    </view>
+
+    <checkbox-group wx:else class="todo-list" bindchange="handlePlanChange">
+      <view wx:if="{{!planItems.length}}" class="empty-plan-state">
+        <text class="empty-title">暂无运动计划</text>
+        <text class="empty-desc">点击添加安排今天的训练</text>
+      </view>
+
+      <view
+        wx:for="{{planItems}}"
+        wx:key="id"
+        class="plan-swipe-row {{swipedPlanId == item.id ? 'plan-swipe-row-open' : ''}}"
+        data-id="{{item.id}}"
+        bindtouchstart="handlePlanTouchStart"
+        bindtouchmove="handlePlanTouchMove"
+      >
+        <view
+          class="plan-delete-button"
+          data-id="{{item.id}}"
+          catchtap="handleDeletePlan"
+        >
+          删除
+        </view>
+        <label
+          class="todo-row plan-swipe-content {{swipedPlanId == item.id ? 'plan-swipe-open' : ''}} {{item.completed ? 'todo-row-done' : ''}}"
+        >
+          <checkbox class="todo-checkbox" value="{{item.id}}" checked="{{item.completed}}" color="#98bf2f" />
+          <view class="todo-body">
+            <view class="todo-title-row">
+              <text class="todo-title">{{item.title}}</text>
+              <text class="todo-duration">{{item.duration}}</text>
+            </view>
+            <text class="todo-detail">{{item.detail}}</text>
+          </view>
+        </label>
+      </view>
+    </checkbox-group>
+  </view>
+
+  <view class="upload-card">
+    <view class="upload-copy">
+      <view class="upload-icon">
+        <view class="upload-arrow"></view>
+        <view class="upload-line"></view>
+      </view>
+      <view class="upload-text">
+        <text class="section-title">上传运动记录</text>
+        <text class="section-subtitle">图片 / 视频记录</text>
+      </view>
+    </view>
+    <button class="upload-button" hover-class="upload-button-hover" bindtap="handleUploadRecord">上传</button>
+  </view>
+
+  <view class="agent-advice-card">
+    <view class="agent-advice-head">
+      <view class="agent-dot"></view>
+      <view class="agent-copy">
+        <text class="agent-title">Agent 运动建议</text>
+        <text class="agent-subtitle">结合基础信息评估当前计划</text>
+      </view>
+      <text wx:if="{{advising}}" class="agent-state">分析中</text>
+      <view wx:else class="agent-refresh" hover-class="agent-refresh-hover" bindtap="handleRefreshExerciseAdvice">刷新</view>
+    </view>
+    <text class="agent-advice-text">{{agentAdvice}}</text>
+  </view>
+
+  <view
+    wx:if="{{planFormVisible}}"
+    class="plan-form-mask"
+    bindtap="handleClosePlanForm"
+  >
+    <view class="plan-form-sheet" catchtap="noop">
+      <view class="plan-form-head">
+        <text class="plan-form-title">添加运动计划</text>
+        <button class="plan-form-close" hover-class="plan-form-close-hover" bindtap="handleClosePlanForm">取消</button>
+      </view>
+
+      <view class="plan-form-field">
+        <text class="plan-form-label">运动名称</text>
+        <input
+          class="plan-form-input"
+          value="{{planForm.title}}"
+          placeholder="例如：快走"
+          placeholder-class="plan-form-placeholder"
+          maxlength="32"
+          data-field="title"
+          bindinput="handlePlanFormInput"
+        />
+      </view>
+
+      <view class="plan-form-field">
+        <text class="plan-form-label">描述</text>
+        <textarea
+          class="plan-form-textarea"
+          value="{{planForm.detail}}"
+          placeholder="例如：小区外环中低强度"
+          placeholder-class="plan-form-placeholder"
+          maxlength="120"
+          data-field="detail"
+          bindinput="handlePlanFormInput"
+        />
+      </view>
+
+      <view class="plan-form-field">
+        <text class="plan-form-label">计划时间</text>
+        <picker mode="time" value="{{planForm.planTime}}" bindchange="handlePlanTimeChange">
+          <view class="plan-time-picker {{planForm.planTime ? '' : 'plan-time-placeholder'}}">
+            {{planForm.planTime || '选择计划时间'}}
+          </view>
+        </picker>
+      </view>
+
+      <button
+        class="plan-form-submit"
+        hover-class="plan-form-submit-hover"
+        loading="{{savingPlan}}"
+        disabled="{{savingPlan}}"
+        bindtap="handleCreatePlan"
+      >
+        保存计划
+      </button>
+    </view>
+  </view>
+</view>

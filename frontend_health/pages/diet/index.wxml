@@ -1,0 +1,133 @@
+<view class="diet-page">
+  <view class="page-head page-head-with-back">
+    <view class="back-button" hover-class="back-button-hover" bindtap="handleBack">
+      <view class="back-mark"></view>
+    </view>
+    <view class="page-copy">
+      <text class="eyebrow">今日饮食</text>
+      <text class="page-title">我的餐盘</text>
+    </view>
+  </view>
+
+  <view class="plate-stage">
+    <view class="plate-shadow"></view>
+    <view class="plate">
+      <view class="plate-rim"></view>
+      <view class="plate-inner">
+        <view wx:if="{{!foods.length}}" class="plate-empty">
+
+        </view>
+
+        <view
+          wx:for="{{foods}}"
+          wx:key="id"
+          class="food-drop {{selectedFoodId == item.id ? 'food-drop-selected' : ''}}"
+          data-id="{{item.id}}"
+          style="{{item.style}}"
+          bindtap="handleFoodTap"
+        >
+          <image class="food-image" src="{{item.image}}" mode="aspectFill" style="{{item.imageStyle}}"></image>
+          <view class="food-meal-badge">
+            <text>{{item.mealType}}</text>
+            <text wx:if="{{item.calorieText}}" class="food-calorie-text">{{item.calorieText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="status-row">
+    <text class="status-text">{{statusText}}</text>
+  </view>
+
+  <view class="calorie-panel">
+    <view class="calorie-limit-row">
+      <text class="calorie-label">今日上限</text>
+      <input
+        class="calorie-limit-input"
+        type="number"
+        value="{{dailyCalorieLimitKcal}}"
+        placeholder="kcal"
+        placeholder-class="calorie-placeholder"
+        bindinput="handleCalorieLimitInput"
+      />
+      <text class="calorie-unit">kcal</text>
+    </view>
+    <view class="calorie-stats">
+      <view class="calorie-stat">
+        <text class="calorie-stat-value">{{consumedCaloriesKcal}}</text>
+        <text class="calorie-stat-label">已摄入</text>
+      </view>
+      <view class="calorie-stat">
+        <text class="calorie-stat-value {{remainingCaloriesKcal < 0 ? 'calorie-over' : ''}}">{{remainingCaloriesKcal}}</text>
+        <text class="calorie-stat-label">剩余</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="agent-advice">
+    <view class="agent-advice-head">
+      <view class="agent-dot"></view>
+      <text class="agent-title">Agent 建议</text>
+      <text wx:if="{{advising}}" class="agent-state">分析中</text>
+    </view>
+    <text class="agent-advice-text">{{agentAdvice}}</text>
+  </view>
+
+  <button
+    class="upload-food-button {{recognizing ? 'upload-food-button-busy' : ''}}"
+    hover-class="upload-food-button-hover"
+    loading="{{recognizing}}"
+    disabled="{{recognizing}}"
+    bindtap="handleUploadFood"
+  >
+    <text class="upload-plus">+</text>
+  </button>
+
+  <view
+    wx:if="{{mealTypeSheetVisible}}"
+    class="meal-type-mask"
+    bindtap="handleCancelMealTypeSheet"
+  >
+    <view class="meal-type-sheet" catchtap="noop">
+      <view class="meal-type-sheet-head">
+        <text class="meal-type-title">选择餐次</text>
+        <button
+          class="meal-type-close"
+          hover-class="meal-type-close-hover"
+          bindtap="handleCancelMealTypeSheet"
+        >
+          取消
+        </button>
+      </view>
+      <view class="meal-type-list">
+        <view
+          wx:for="{{mealOptions}}"
+          wx:key="key"
+          class="meal-type-card {{selectedMealTypeKey == item.key ? 'meal-type-card-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleMealTypeSelect"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+      <input
+        wx:if="{{selectedMealTypeKey == 'other'}}"
+        class="meal-type-input"
+        value="{{customMealType}}"
+        placeholder="输入餐次"
+        placeholder-class="meal-type-placeholder"
+        maxlength="16"
+        focus="{{selectedMealTypeKey == 'other'}}"
+        bindinput="handleCustomMealInput"
+      />
+      <button
+        class="meal-type-confirm"
+        hover-class="meal-type-confirm-hover"
+        bindtap="handleConfirmMealTypeSheet"
+      >
+        继续上传
+      </button>
+    </view>
+  </view>
+</view>
